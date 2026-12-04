@@ -16,6 +16,7 @@ import multiprocessing as mp
 mp.set_start_method('spawn', force=True)  # Use 'spawn' to avoid issues with CUDA in multiprocessing
 
 from model_factory import build_model
+from screenspot_instructions import get_instruction
 
 logging.basicConfig(level=logging.INFO)
 torch.manual_seed(114514)
@@ -287,12 +288,7 @@ def main(args):
                         task_instance["gt_type"] = gt_type
                         task_instance["instruction_style"] = inst_style
                         task_instance["language"] = lang
-                        if lang == "cn":
-                            if inst_style != 'instruction' or gt_type != 'positive':
-                                raise AttributeError("Only positive samples and 'instruction' style are supported for Chinese instructions.")
-                            task_instance["prompt_to_evaluate"] = task_instance["instruction_cn"]
-                        elif lang == "en":
-                            task_instance["prompt_to_evaluate"] = task_instance["instruction"]
+                        task_instance["prompt_to_evaluate"] = get_instruction(task_instance, lang, gt_type, inst_style)
                         task_instance["screenspot_imgs"] = args.screenspot_imgs  # Add screenspot_imgs to each task
                         tasks_to_run.append(task_instance)
         print(f"Num of sample in {task_filename}: {len(task_data)} * {len(inst_styles)} * {len(gt_types)} * {len(languages)} = {len(task_data) * len(inst_styles) * len(gt_types) * len(languages)}")

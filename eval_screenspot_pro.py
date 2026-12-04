@@ -11,6 +11,7 @@ import logging
 from tqdm import tqdm
 
 from model_factory import build_model
+from screenspot_instructions import get_instruction
 
 logging.basicConfig(level=logging.INFO)
 torch.manual_seed(114514)
@@ -374,13 +375,7 @@ def main(args):
                         task_instance["gt_type"] = gt_type
                         task_instance["instruction_style"] = inst_style
                         task_instance["language"] = lang
-                        if lang == "cn":
-                            if inst_style!= 'instruction' or gt_type != 'positive':
-                                # TODO: Translate the data
-                                raise AttributeError("Only positive samples and 'instruction' style are supported for Chinese instructions.")
-                            task_instance["prompt_to_evaluate"] = task_instance["instruction_cn"]
-                        elif lang == "en":
-                            task_instance["prompt_to_evaluate"] = task_instance["instruction"]
+                        task_instance["prompt_to_evaluate"] = get_instruction(task_instance, lang, gt_type, inst_style)
 
                         tasks_to_run.append(task_instance)
         print(f"Num of sample in {task_filename}: {len(task_data)} * {len(inst_styles)} * {len(gt_types)} * {len(languages)} = {len(task_data) * len(inst_styles) * len(gt_types) * len(languages)}")
@@ -391,9 +386,9 @@ def main(args):
         filename = sample["img_filename"]
         img_path = os.path.join(args.screenspot_imgs, filename)
 
-        if task_instance["gt_type"] == "positive":
+        if sample["gt_type"] == "positive":
             response = model.ground_only_positive(instruction=sample["prompt_to_evaluate"], image=img_path)
-        elif task_instance["gt_type"] == "negative":
+        elif sample["gt_type"] == "negative":
             response = model.ground_allow_negative(instruction=sample["prompt_to_evaluate"], image=img_path)
         # print(response)
         point = response["point"]
