@@ -170,6 +170,10 @@ def build_model(args):
         from models.zoom_consistency_router import ZoomConsistencyRouterModel
         model = ZoomConsistencyRouterModel()
         model.load_model()
+    elif model_type == "dvb_fovea":
+        from models.dvb_fovea import DVBFoveaModel
+        model = DVBFoveaModel()
+        model.load_model(model_name_or_path=args.model_name_or_path)
     else:
         raise ValueError(f"Unsupported model type {model_type}.")
     model.set_generation_config(temperature=0, max_new_tokens=4096)
